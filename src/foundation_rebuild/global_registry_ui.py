@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Existing identities and documents in one UUID-based Registry view."""
 import tkinter as tk
 import sqlite3

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Name collision validation without merging authoritative identities."""
 def normalized(value):return ' '.join(value.split()).casefold()
 

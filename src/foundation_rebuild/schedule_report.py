@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One current-state report shared by the read-only preview and XLSX export."""
 from contextlib import closing
 from datetime import date

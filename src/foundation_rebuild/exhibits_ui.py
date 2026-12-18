@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Exhibit directory and existing-record associations; no document authoring."""
 import sqlite3
 import tkinter as tk

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Explicit optional Minute/Asset associations, sharing the dataset transaction."""
 from contextlib import closing
 import hashlib,json

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Trust-local cumulative Minutes. No document generation or legal determinations."""
 import hashlib
 import json

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Milestone 1: a selected trust, its people/roles and its assets."""
 import sqlite3
 import tkinter as tk

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One database-derived Minute DOCX; source-derived formatting, no editable master."""
 from copy import deepcopy
 from datetime import date, datetime

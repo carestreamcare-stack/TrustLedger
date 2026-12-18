@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One staged participant picker over the Minute editor's existing records."""
 from copy import deepcopy
 import tkinter as tk

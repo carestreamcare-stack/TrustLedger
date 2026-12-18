@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Optional per-trust raw PNG/JPEG copy. No database or image editing dependencies."""
 import os
 from pathlib import Path

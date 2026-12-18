@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """User-facing projection and ordered pending selection; no registry writes."""
 from contextlib import closing
 import re

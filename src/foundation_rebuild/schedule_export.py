@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Read-only XLSX representation of saved Schedule records. No workbook imports."""
 from datetime import date,datetime
 from pathlib import Path

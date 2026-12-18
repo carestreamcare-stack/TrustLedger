@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Single source/frozen entry point; worker dispatch precedes GUI/database imports."""
 import argparse
 import json

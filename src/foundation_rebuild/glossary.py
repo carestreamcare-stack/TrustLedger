@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Offline reference JSON plus a private, atomic personal overlay. No SQLite schema."""
 import copy,json,os,sys,tempfile,uuid
 from pathlib import Path

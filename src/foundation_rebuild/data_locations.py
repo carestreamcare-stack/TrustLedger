@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Explicit data-folder selection and verified copy-and-switch; no record migration."""
 from pathlib import Path
 import json

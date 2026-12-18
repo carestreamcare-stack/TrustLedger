@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Owner-requested documentary versions, separate from working-state rollback."""
 from datetime import datetime,timezone
 from pathlib import Path

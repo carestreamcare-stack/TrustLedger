@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One read-only history window; no editing, deletion, or restore controls."""
 import tkinter as tk
 from tkinter import ttk

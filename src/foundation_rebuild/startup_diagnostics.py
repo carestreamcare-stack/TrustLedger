@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Technical startup events without record values, exception messages or file paths."""
 from datetime import datetime,timezone
 from pathlib import Path

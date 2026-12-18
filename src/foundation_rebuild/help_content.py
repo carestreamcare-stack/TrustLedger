@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Offline explanations of existing behavior; no records or legal determinations."""
 DESCRIPTION="TrustLedger is an offline-first trust administration and record-management application. It organizes trust records, manages related information, documents administrative actions, and preserves historical information for future reference."
 HINTS={

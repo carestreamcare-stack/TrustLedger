@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Shared portable composition model, independent of the SQLite schema."""
 from contextlib import closing
 from copy import deepcopy

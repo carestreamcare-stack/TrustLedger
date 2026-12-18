@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Shared read-only eligibility for general trustee projections, not authority."""
 from datetime import date
 import re

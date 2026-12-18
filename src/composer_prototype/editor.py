@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Atomic inline Tk objects; ordinary text remains native, selectable text."""
 from copy import deepcopy
 from pathlib import Path

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Optional UUID-owned contact snapshots in the existing immutable audit store."""
 import json
 

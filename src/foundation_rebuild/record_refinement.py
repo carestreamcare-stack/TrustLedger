@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Owner-controlled corrections using existing identities, links and audit snapshots."""
 from contextlib import closing, nullcontext
 import json

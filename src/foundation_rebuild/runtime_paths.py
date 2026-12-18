@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Read-only resources and explicitly selected, local writable record directories."""
 import ctypes
 import json

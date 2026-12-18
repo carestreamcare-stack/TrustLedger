@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One container/entry workflow over current authoritative trust records."""
 from contextlib import closing
 import sqlite3

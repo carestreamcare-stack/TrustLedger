@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Small relationship controls built on existing editors and authoritative IDs."""
 import tkinter as tk
 from tkinter import ttk

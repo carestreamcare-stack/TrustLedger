@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Read-only registry projections of existing IDs, links and creation metadata.
 
 No relationship inference from text and no stored/denormalized reference values.

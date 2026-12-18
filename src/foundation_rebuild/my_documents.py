@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """A read-only view of saved files, using existing records and desktop openers."""
 from contextlib import closing
 from datetime import datetime

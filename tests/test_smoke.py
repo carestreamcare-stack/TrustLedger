@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 import unittest
 from foundation_rebuild.backend import SCHEMA_VERSION
 from foundation_rebuild.runtime_paths import BUILD_ID, VERSION

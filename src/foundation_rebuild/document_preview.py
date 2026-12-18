@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Reusable asynchronous read-only preview; no database or original-file writes."""
 import json
 import os

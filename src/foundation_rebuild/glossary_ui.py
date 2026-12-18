@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Compact offline dictionary. Personal edits never rewrite reference vocabulary."""
 import copy,json,tkinter as tk
 from tkinter import ttk,messagebox,filedialog

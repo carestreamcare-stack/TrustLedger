@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Shared native text editing and Windows Explorer file-drop support."""
 import sys
 import tkinter as tk

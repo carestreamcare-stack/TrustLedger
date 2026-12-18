@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Imported Exhibit records and canonical links; files remain ordinary local files."""
 from contextlib import closing
 import hashlib

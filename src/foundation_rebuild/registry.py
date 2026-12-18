@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Small trust-centered operations using the proven v0.2.3 registry backend."""
 import sqlite3
 import csv

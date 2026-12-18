@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Shared full-document reading preview; exported files retain print pagination."""
 from io import BytesIO
 import zipfile,xml.etree.ElementTree as E

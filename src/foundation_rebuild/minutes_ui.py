@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """The Minutes section and ordinary editing dialogs inside Documents."""
 import tkinter as tk
 import sqlite3

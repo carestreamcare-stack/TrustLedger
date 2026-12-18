@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Shared row reordering for explicitly ordered presentation lists only."""
 def enable_reordering(tree, move):
     """Call move(source_iid, target_iid) on drop; Alt+arrows move one row."""

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Source-derived Certificate masters. Standard-library OOXML patching only."""
 import hashlib
 import json

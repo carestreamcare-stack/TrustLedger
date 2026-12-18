@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # Native build only: run this spec on the operating system being released.
 from pathlib import Path
 import sys

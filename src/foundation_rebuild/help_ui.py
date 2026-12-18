@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One read-only FAQ, using the application's ordinary Tk widgets and navigation."""
 import tkinter as tk
 from tkinter import ttk

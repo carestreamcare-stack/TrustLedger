@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Shared display preferences and name-only completeness for native Tk tables."""
 import json,os,re,uuid
 from pathlib import Path

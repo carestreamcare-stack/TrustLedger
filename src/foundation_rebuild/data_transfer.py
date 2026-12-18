@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Explicit verified copies of closed data trees; never open a source with Registry."""
 from contextlib import closing
 from datetime import datetime,timezone

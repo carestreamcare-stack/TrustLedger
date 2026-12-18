@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Application versions are independent of Windows Installer's three fields."""
 import argparse,json,re
 from pathlib import Path

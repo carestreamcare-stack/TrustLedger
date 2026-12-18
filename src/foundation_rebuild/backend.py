@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # Reused v0.2.3 storage, isolated for Foundation Rebuild Milestone 1.
 # Schema 6 permits complete text TINs and redacts dedicated tax snapshots.
 """TrustLedger 0.2.3 foundation: authoritative UUID identities and relationships.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Marked-development Minute body adapter over existing records and Composer."""
 from contextlib import closing
 from copy import deepcopy

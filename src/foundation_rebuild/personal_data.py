@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Offline inventory, verified portable snapshots and owner-requested removal.
 
 No schema migration, application import, source execution or name-based identity merge.

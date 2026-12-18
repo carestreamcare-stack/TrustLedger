@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """About & Support and its local payment image viewer."""
 from dataclasses import dataclass
 from pathlib import Path

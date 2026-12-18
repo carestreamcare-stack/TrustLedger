@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Small editor journal; incomplete drafts stay outside authoritative records."""
 import copy
 import json

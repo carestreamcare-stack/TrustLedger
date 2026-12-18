@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Small desktop integration helpers; no office application is required by core code."""
 import os
 import subprocess

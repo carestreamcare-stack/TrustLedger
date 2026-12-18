@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """One concise removal review shared by document records."""
 import sqlite3
 from tkinter import ttk

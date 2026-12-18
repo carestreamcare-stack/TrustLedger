@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Application-level three-column workspace and non-record display preferences."""
 import json,os,uuid
 import tkinter as tk

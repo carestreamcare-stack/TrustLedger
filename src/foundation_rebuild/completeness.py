@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Calculated minimum administrative completeness; never a legal status."""
 from contextlib import closing
 from .entity_contacts import read

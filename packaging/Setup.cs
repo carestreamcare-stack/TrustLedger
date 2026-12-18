@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 // Thin offline bootstrap for the standard per-user Windows Installer package.
 using System;
 using System.Diagnostics;

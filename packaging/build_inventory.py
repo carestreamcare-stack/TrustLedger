@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Record the exact native build environment and retain its runtime license texts."""
 import importlib.metadata as metadata
 import json,platform,shutil,sys

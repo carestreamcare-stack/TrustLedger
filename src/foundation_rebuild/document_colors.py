@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Color only semantic, explicitly generated record identifiers."""
 from copy import deepcopy
 import re

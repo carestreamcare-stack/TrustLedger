@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Read-only projection of existing audits, including history in removal snapshots."""
 from contextlib import closing
 from datetime import date,datetime,timezone

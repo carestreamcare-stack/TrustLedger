@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Compact storage inventory and explicitly requested offline portability actions."""
 import json,queue,threading,sqlite3
 from pathlib import Path

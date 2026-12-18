@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # Native Windows Installer + cabinet + thin .NET bootstrap; no third-party download.
 param([string]$Python='python')
 $ErrorActionPreference='Stop'

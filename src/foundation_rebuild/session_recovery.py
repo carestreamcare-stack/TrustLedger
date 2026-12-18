@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Whole-dataset rollback points, independent of durable working transactions.
 
 Only complete, verified generations are published. The live database is materialized

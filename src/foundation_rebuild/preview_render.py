@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Bounded read-only rendering in a disposable local process. No database access."""
 import json
 import math

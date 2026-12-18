@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Development Composer DOCX adapters; plain editable OOXML using existing projections."""
 from io import BytesIO
 from pathlib import Path

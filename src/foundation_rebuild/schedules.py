@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Modular, current-state Schedule containers and entries over existing source records."""
 from contextlib import closing
 from datetime import date

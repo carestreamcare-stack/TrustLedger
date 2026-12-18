@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 """Schema-17 Schedule composition adapter; original entry records are retained."""
 from contextlib import closing, nullcontext
 import hashlib
