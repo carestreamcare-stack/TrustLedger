@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "msi_version": "1.0.0",
+  "build": "TRUSTLEDGER-1.0.0-RC2-20261210-R2",
+  "product_code": "{5E551103-2026-4505-9550-000000000009}",
+  "glossary_sha256": "9016407e259e0b603a06baa75d6015508e56a3de4062eb9faacd82b5c3a3e640",
+  "glossary_entries": 1018,
+  "release_scope": "Windows Release Candidate 2, owner acceptance pending",
+  "channel": "Release Candidate",
+  "external_beta_distribution_approved": true,
+  "schema": 19,
+  "baseline": "HELP-COMPOSER-DEV-20261206-R1",
+  "baseline_source_sha256": "c13a345cda994a4e15c2c3466bd6ce502a7dbc08e5aa4173b21332374c4a0643",
+  "macos_short_version": "1.0.0",
+  "macos_bundle_version": "1.0.0",
+  "python_version": "3.15.1"
+}
