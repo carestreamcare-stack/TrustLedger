@@ -1,0 +1,67 @@
+name: Verify native macOS build
+on:
+  push:
+    branches: [verify/macos-arm64]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - name: Clone public source without credentials
+        run: git -c credential.helper= clone --branch verify/macos-arm64 https://github.com/carestreamcare-stack/TrustLedger.git .
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15.1'
+          architecture: arm64
+      - name: Install pinned dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: -r packaging/requirements-build.txt
+          .venv/bin/python -m pip check
+      - name: Launch source with a disposable ledger
+        env:
+          PYTHONPATH: src
+        run: |
+          export TMPDIR="$(cd "$RUNNER_TEMP" && pwd -P)"
+          .venv/bin/python -m unittest discover -s tests -v
+          .venv/bin/python -m foundation_rebuild.launcher --version
+          .venv/bin/python - <<'PY'
+          import os, platform, sqlite3, tempfile, tkinter as tk
+          from pathlib import Path
+          from tkinter import ttk
+          from unittest.mock import patch
+          from foundation_rebuild import launcher, ui
+          assert platform.machine() == 'arm64'
+          with tempfile.TemporaryDirectory(dir=Path(os.environ['TMPDIR'])) as folder:
+              wait = tk.Toplevel.wait_window
+              def initialize(window, *args):
+                  assert window.title() == 'Welcome to TrustLedger', window.title()
+                  button = next(w for w in window.winfo_children()
+                                if isinstance(w, ttk.Button) and w.cget('text') == 'Start New Registry')
+                  window.after(50, button.invoke)
+                  return wait(window, *args)
+              class SmokeWindow(ui.RegistryApp):
+                  def mainloop(self):
+                      self.update()
+                      assert self.winfo_viewable()
+                      assert not self.registry.trusts()
+                      self.manual_save()
+                      self.session.close()
+                      self.destroy()
+              with patch.object(tk.Toplevel, 'wait_window', initialize), patch.object(ui, 'RegistryApp', SmokeWindow), patch.object(launcher, 'show_startup_error', side_effect=AssertionError('Source startup failed')):
+                  assert launcher.main(['--data-dir', folder]) != 1
+              with sqlite3.connect(Path(folder) / 'trustledger.sqlite3') as db:
+                  assert db.execute('PRAGMA user_version').fetchone() == (19,)
+          print('Native source GUI started and saved a disposable schema 19 ledger.')
+          PY
+      - name: Build and smoke-test native application bundle
+        run: |
+          .venv/bin/python -m PyInstaller --noconfirm packaging/TrustLedger.spec
+          app=dist/TrustLedger.app
+          program="$app/Contents/MacOS/TrustLedger"
+          test "$(lipo -archs "$program")" = arm64
+          codesign --verify --deep --strict "$app"
+          "$program" --version | tee bundle-version.txt
+          grep -F 'TRUSTLEDGER-1.0.0-RC2-20261210-R2' bundle-version.txt
