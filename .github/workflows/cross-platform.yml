@@ -48,6 +48,7 @@ jobs:
       - name: Source regression and GUI
         run: |
           export PYTHONPATH=src
+          export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
           python -m unittest discover -s tests -v 2>&1 | tee evidence/unittest.log
           launcher=()
           if [[ "$RUNNER_OS" == Linux ]]; then launcher=(xvfb-run -a); fi
@@ -131,6 +132,23 @@ jobs:
           name: preview-${{ matrix.platform }}
           path: previews/
           retention-days: 7
+      - name: Encrypt previews for private delivery
+        if: success() && !github.event.repository.private && vars.TRUSTLEDGER_QA_CERT != '' && hashFiles('previews/*') != ''
+        env:
+          PREVIEW_RECIPIENT: ${{ vars.TRUSTLEDGER_QA_CERT }}
+        run: |
+          printf '%s\n' "$PREVIEW_RECIPIENT" > "$RUNNER_TEMP/preview-recipient.pem"
+          mkdir -p sealed
+          for binary in previews/*; do
+            openssl cms -encrypt -binary -aes256 -outform DER -in "$binary" -out "sealed/$(basename "$binary").cms" "$RUNNER_TEMP/preview-recipient.pem"
+          done
+      - name: Retain encrypted previews
+        if: success() && hashFiles('sealed/*.cms') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sealed-${{ matrix.platform }}
+          path: sealed/*.cms
+          retention-days: 5
   restore:
     needs: native
     if: always()
