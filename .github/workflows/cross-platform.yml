@@ -28,13 +28,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Installer download failed' }
           python packaging/rc2_release_inputs.py --installer "$env:RUNNER_TEMP/rc2.exe" --msi "$env:RUNNER_TEMP/rc2.msi"
           if ($LASTEXITCODE) { throw 'Installer validation failed' }
-          $destination = Join-Path $env:RUNNER_TEMP 'rc2-extracted'
-          $arguments = '/a "' + $env:RUNNER_TEMP + '\rc2.msi" /qn TARGETDIR="' + $destination + '" /l*v "' + $env:RUNNER_TEMP + '\rc2-extract.log"'
-          $process = Start-Process msiexec.exe -ArgumentList $arguments -PassThru -Wait
-          if ($process.ExitCode) { throw "Administrative extraction failed ($($process.ExitCode))" }
-          $files = @(Get-ChildItem $destination -Filter TrustLedger.exe -File -Recurse)
-          if ($files.Count -ne 1) { throw 'Expected one packaged application' }
-          $runtime = $files[0]
+          $runtime = Get-Item (Join-Path (& ./packaging/extract_rc2_runtime.ps1 -Msi "$env:RUNNER_TEMP/rc2.msi" -Destination "$env:RUNNER_TEMP/rc2-extracted") TrustLedger.exe)
           Copy-Item tests/cross_platform_smoke.py (Join-Path $runtime.Directory.FullName TrustLedger-QA-verifier.py)
           $evidence = (New-Item -ItemType Directory -Path released-evidence).FullName
           $arguments = '--verify-release "' + $env:RUNNER_TEMP + '\tl-rc2-fictional" --report "' + $evidence + '\released.json" --backup "' + $evidence + '\fictional.zip"'
