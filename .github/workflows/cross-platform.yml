@@ -12,7 +12,46 @@ permissions:
   contents: read
 
 jobs:
+  released-windows-fixture:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15.1'
+      - name: Extract the verified release without installing it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          curl.exe --fail --location --retry 3 --output "$env:RUNNER_TEMP/rc2.exe" https://github.com/carestreamcare-stack/TrustLedger/releases/download/v1.0.0-rc.2/TrustLedger-1.0.0-RC2-Setup.exe
+          if ($LASTEXITCODE) { throw 'Installer download failed' }
+          python packaging/rc2_release_inputs.py --installer "$env:RUNNER_TEMP/rc2.exe" --msi "$env:RUNNER_TEMP/rc2.msi"
+          if ($LASTEXITCODE) { throw 'Installer validation failed' }
+          $destination = Join-Path $env:RUNNER_TEMP 'rc2-extracted'
+          $arguments = '/a "' + $env:RUNNER_TEMP + '\rc2.msi" /qn TARGETDIR="' + $destination + '" /l*v "' + $env:RUNNER_TEMP + '\rc2-extract.log"'
+          $process = Start-Process msiexec.exe -ArgumentList $arguments -PassThru -Wait
+          if ($process.ExitCode) { throw "Administrative extraction failed ($($process.ExitCode))" }
+          $files = @(Get-ChildItem $destination -Filter TrustLedger.exe -File -Recurse)
+          if ($files.Count -ne 1) { throw 'Expected one packaged application' }
+          $runtime = $files[0]
+          Copy-Item tests/cross_platform_smoke.py (Join-Path $runtime.Directory.FullName TrustLedger-QA-verifier.py)
+          $evidence = (New-Item -ItemType Directory -Path released-evidence).FullName
+          $arguments = '--verify-release "' + $env:RUNNER_TEMP + '\tl-rc2-fictional" --report "' + $evidence + '\released.json" --backup "' + $evidence + '\fictional.zip"'
+          $process = Start-Process $runtime.FullName -ArgumentList $arguments -Wait -PassThru
+          Get-Content "$evidence/released.json"
+          if ($process.ExitCode) { throw 'Released application verification failed' }
+          $report = Get-Content "$evidence/released.json" -Raw | ConvertFrom-Json
+          if (!$report.packaged -or $report.reference_entries -ne 1018) { throw 'Unexpected released runtime evidence' }
+          (Get-FileHash "$evidence/fictional.zip").Hash.ToLowerInvariant() | Set-Content "$evidence/fixture-sha256.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: released-rc2-fictional
+          path: released-evidence/
+          if-no-files-found: error
+          retention-days: 14
   native:
+    needs: released-windows-fixture
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +84,24 @@ jobs:
           python -m pip install --only-binary=:all: -r packaging/requirements-build.txt
           python -m pip check
           python -m pip freeze > evidence/dependencies.txt
+      - name: Recover and verify the authorized Windows RC2 resources
+        if: runner.os != 'Windows'
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            brew install sevenzip
+            tool=7zz
+          else
+            sudo apt-get install -y p7zip-full
+            tool=7z
+          fi
+          inputs="$(mktemp -d)"
+          curl -fLsS --retry 3 https://github.com/carestreamcare-stack/TrustLedger/releases/download/v1.0.0-rc.2/TrustLedger-1.0.0-RC2-Setup.exe -o "$inputs/rc2.exe"
+          python packaging/rc2_release_inputs.py --installer "$inputs/rc2.exe" --msi "$inputs/rc2.msi" --seven-zip "$tool" --resources resources > evidence/resource-recovery.log
+      - uses: actions/download-artifact@v4
+        if: runner.os != 'Windows'
+        with:
+          name: released-rc2-fictional
+          path: released-rc2-fixture
       - name: Source regression and GUI
         run: |
           export PYTHONPATH=src
@@ -77,7 +134,11 @@ jobs:
           launcher=()
           case "$RUNNER_OS" in
             macOS)
-              ditto dist/TrustLedger.app "$qa/TrustLedger.app"
+              mkdir "$qa/mount"
+              hdiutil attach -readonly -nobrowse -mountpoint "$qa/mount" previews/TrustLedger-1.0.0-RC2-macos-arm64.dmg
+              trap 'hdiutil detach "$qa/mount"' EXIT
+              ditto "$qa/mount/TrustLedger.app" "$qa/TrustLedger.app"
+              resources="$qa/TrustLedger.app/Contents/Frameworks/resources"
               cp tests/cross_platform_smoke.py "$qa/TrustLedger-QA-verifier.py"
               program="$qa/TrustLedger.app/Contents/MacOS/TrustLedger"
               ;;
@@ -86,6 +147,7 @@ jobs:
               (cd "$qa" && "$image" --appimage-extract > /dev/null)
               cp tests/cross_platform_smoke.py "$qa/squashfs-root/usr/lib/trustledger/TrustLedger-QA-verifier.py"
               program="$qa/squashfs-root/AppRun"
+              resources="$qa/squashfs-root/usr/lib/trustledger/_internal/resources"
               launcher=(xvfb-run -a)
               ;;
             Windows)
@@ -94,9 +156,15 @@ jobs:
               program="$qa/TrustLedger/TrustLedger.exe"
               ;;
           esac
+          restore=()
+          if [[ "$RUNNER_OS" != Windows ]]; then
+            python packaging/rc2_release_inputs.py --resources "$resources" | tee evidence/packaged-resource-sha256.txt
+            python packaging/audit_preview_resources.py "$resources" "$qa" | tee evidence/payload-audit.txt
+            restore=(--restore-from "$PWD/released-rc2-fixture/fictional.zip")
+          fi
           unset PYTHONPATH
-          "${launcher[@]}" "$program" --verify-release "$qa/ledger" --report "$PWD/evidence/packaged.json"
-          python -c 'import json; x=json.load(open("evidence/packaged.json")); assert x["packaged"] and "error" not in x, x'
+          "${launcher[@]}" "$program" --verify-release "$qa/ledger" --report "$PWD/evidence/packaged.json" "${restore[@]}"
+          python -c 'import json; x=json.load(open("evidence/packaged.json")); assert x["packaged"] and "error" not in x, x; assert x["platform"] == "win32" or (x["reference_entries"] == 1018 and "restored released-rc2-fixture/fictional.zip" in x["checks"]), x'
       - name: Hash preview binaries
         if: always() && hashFiles('previews/*') != ''
         run: |

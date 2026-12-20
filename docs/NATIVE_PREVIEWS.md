@@ -22,9 +22,12 @@ are distinct from the shared Registry and backup engines. The application
 rejects symlink and junction components in data paths. On macOS, resolve
 temporary directories with `pwd -P` before running scripted tests.
 
-The public source uses an empty bundled glossary seed and omits the six
-donation images. Personal glossary save, search, and restore can be tested.
-The Windows RC2 binary shipped with separate glossary and payment assets.
+The public source uses an empty glossary seed. The experimental release
+workflow recovers the approved 1,018-entry glossary and six donation
+images from the checksum-verified Windows RC2 installer. It verifies those
+seven files again from each final native package. Donations are optional
+and every feature works without a contribution. The Venmo destination
+could not be independently verified from the QR code.
 The Registry records assets and relationships. This version contains no
 general-ledger accounting engine.
 
@@ -53,6 +56,8 @@ in `packaging/requirements-build.txt`. Build on the target operating system.
 The workflow records source SHA, runner, Python, Tk, SQLite, resolved
 dependencies, GUI checks, and SHA-256 of the native binary outputs. It
 exchanges only generated fictional backups between the three runners.
+The packaged macOS and Linux checks also restore a separate fictional
+backup exported by the extracted, published Windows RC2 runtime.
 A public workflow retains reports and can retain encrypted previews for
 a designated build recipient. Plaintext binaries are retained only in
 private repositories. The Windows installer and releases remain separate.
