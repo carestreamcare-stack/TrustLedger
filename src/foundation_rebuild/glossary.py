@@ -9,7 +9,15 @@ FIELDS=('id','term','display_label','synonyms','primary_summary','context_notes'
 
 
 def reference_path():
-    if getattr(sys,'frozen',False):return Path(sys._MEIPASS)/'resources'/'glossary'/'glossary_reference.json'
+    if getattr(sys,'frozen',False):
+        bundle=Path(sys._MEIPASS)
+        reference=bundle/'resources'/'glossary'/'glossary_reference.json'
+        if sys.platform=='darwin' and bundle.name=='Frameworks' and bundle.parent.name=='Contents':
+            # PyInstaller links its read-only resources between Frameworks and Resources.
+            reference=reference.resolve()
+            if not reference.is_relative_to(bundle.parent.resolve()):
+                raise ValueError('The bundled glossary points outside the application.')
+        return reference
     return Path(__file__).with_name('glossary_reference.json')
 
 
