@@ -1,0 +1,183 @@
+name: Cross-platform verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify/native-previews]
+    paths:
+      - '.github/workflows/cross-platform.yml'
+      - 'packaging/**'
+      - 'src/**'
+      - 'tests/**'
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2022, platform: windows-x64, arch: x64 }
+          - { runner: macos-15, platform: macos-arm64, arch: arm64 }
+          - { runner: ubuntu-22.04, platform: linux-x86_64, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15.1'
+          architecture: ${{ matrix.arch }}
+      - name: Linux desktop test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libx11-6 libxext6 libxrender1 libfontconfig1 libfreetype6 libgl1 desktop-file-utils
+      - name: Install dependencies and record provenance
+        run: |
+          mkdir -p evidence
+          printf 'source=%s\nplatform=%s\nrunner=%s\n' "$GITHUB_SHA" "${{ matrix.platform }}" "${{ matrix.runner }}" > evidence/build.txt
+          python -VV >> evidence/build.txt
+          python -c 'import platform, sqlite3, tkinter; print(platform.platform()); print(platform.machine(), sqlite3.sqlite_version, tkinter.Tcl().eval("info patchlevel"))' >> evidence/build.txt
+          python -m pip install --only-binary=:all: -r packaging/requirements-build.txt
+          python -m pip check
+          python -m pip freeze > evidence/dependencies.txt
+      - name: Source regression and GUI
+        run: |
+          export PYTHONPATH=src
+          python -m unittest discover -s tests -v 2>&1 | tee evidence/unittest.log
+          launcher=()
+          if [[ "$RUNNER_OS" == Linux ]]; then launcher=(xvfb-run -a); fi
+          bundle_tmp="$(mktemp -d)"
+          bundle_tmp="$(cd "$bundle_tmp" && pwd -P)"
+          "${launcher[@]}" python -B tests/cross_platform_smoke.py "$bundle_tmp/fresh" --report evidence/source.json --backup evidence/fictional.zip
+      - name: Build native standalone package
+        run: python -m PyInstaller --noconfirm packaging/TrustLedger.spec
+      - name: Build Apple Silicon DMG
+        if: runner.os == 'macOS'
+        run: bash packaging/build_dmg.sh
+      - name: Build Linux AppImage
+        if: runner.os == 'Linux'
+        run: |
+          tool="$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          curl -fLsS --retry 3 https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage -o "$tool"
+          printf '%s  %s\n' ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 "$tool" | sha256sum -c -
+          chmod +x "$tool"
+          bash packaging/build_appimage.sh "$tool"
+          APPIMAGE_EXTRACT_AND_RUN=1 previews/TrustLedger-1.0.0-RC2-linux-x86_64.AppImage --version | tee evidence/appimage-version.txt
+          grep -F 'TRUSTLEDGER-1.0.0-RC2-20261210-R2' evidence/appimage-version.txt
+      - name: Packaged GUI and integrity smoke
+        run: |
+          qa="$(mktemp -d)"
+          qa="$(cd "$qa" && pwd -P)"
+          launcher=()
+          case "$RUNNER_OS" in
+            macOS)
+              ditto dist/TrustLedger.app "$qa/TrustLedger.app"
+              cp tests/cross_platform_smoke.py "$qa/TrustLedger-QA-verifier.py"
+              program="$qa/TrustLedger.app/Contents/MacOS/TrustLedger"
+              ;;
+            Linux)
+              image="$PWD/previews/TrustLedger-1.0.0-RC2-linux-x86_64.AppImage"
+              (cd "$qa" && "$image" --appimage-extract > /dev/null)
+              cp tests/cross_platform_smoke.py "$qa/squashfs-root/usr/lib/trustledger/TrustLedger-QA-verifier.py"
+              program="$qa/squashfs-root/AppRun"
+              launcher=(xvfb-run -a)
+              ;;
+            Windows)
+              cp -a dist/TrustLedger "$qa/TrustLedger"
+              cp tests/cross_platform_smoke.py "$qa/TrustLedger/TrustLedger-QA-verifier.py"
+              program="$qa/TrustLedger/TrustLedger.exe"
+              ;;
+          esac
+          unset PYTHONPATH
+          "${launcher[@]}" "$program" --verify-release "$qa/ledger" --report "$PWD/evidence/packaged.json"
+          python -c 'import json; x=json.load(open("evidence/packaged.json")); assert x["packaged"] and "error" not in x, x'
+      - name: Hash preview binaries
+        if: always() && hashFiles('previews/*') != ''
+        run: |
+          python - <<'PY' > evidence/SHA256SUMS.txt
+          from pathlib import Path
+          import hashlib
+          for path in sorted(Path('previews').iterdir()):
+              with path.open('rb') as stream:
+                  print(hashlib.file_digest(stream, 'sha256').hexdigest(), ' ', path.name)
+          PY
+          cat evidence/SHA256SUMS.txt
+      - name: Retain fictional backup for cross-platform verification
+        if: always() && hashFiles('evidence/fictional.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixture-${{ matrix.platform }}
+          path: evidence/fictional.zip
+          retention-days: 5
+      - name: Retain verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.platform }}
+          path: |
+            evidence/*.txt
+            evidence/*.json
+            evidence/*.log
+          retention-days: 14
+      - name: Retain binaries on private runners only
+        if: success() && github.event.repository.private && hashFiles('previews/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.platform }}
+          path: previews/
+          retention-days: 7
+  restore:
+    needs: native
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2022, platform: windows-x64, arch: x64 }
+          - { runner: macos-15, platform: macos-arm64, arch: arm64 }
+          - { runner: ubuntu-22.04, platform: linux-x86_64, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15.1'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fixture-*
+          path: cross-fixtures
+      - name: Restore the other platform backups
+        run: |
+          launcher=()
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+            launcher=(xvfb-run -a)
+          fi
+          python -m pip install --only-binary=:all: -r packaging/requirements-build.txt
+          shopt -s nullglob
+          backups=()
+          for file in cross-fixtures/fixture-*/fictional.zip; do
+            if [[ "$file" != "cross-fixtures/fixture-${{ matrix.platform }}/fictional.zip" ]]; then backups+=("$file"); fi
+          done
+          test "${#backups[@]}" -eq 2
+          export PYTHONPATH=src
+          qa="$(mktemp -d)"
+          qa="$(cd "$qa" && pwd -P)"
+          "${launcher[@]}" python -B tests/cross_platform_smoke.py "$qa/cross" --report cross-restore.json --restore-from "${backups[@]}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-restore-${{ matrix.platform }}
+          path: cross-restore.json
+          retention-days: 14
